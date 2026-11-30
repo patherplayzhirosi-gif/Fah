@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b38">
+<title>Aniimo Dex</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071b38;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#102e56;text-align:center}
+h1{margin:0;color:#62c5ff}
+header p{color:#b8d9f5}
+main{padding:15px;max-width:850px;margin:auto}
+input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #31577e;border-radius:10px;background:#102e56;color:white}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#count{color:#8ecfff;padding:12px 0}
+.card{background:#102e56;border:1px solid #28517c;border-radius:13px;padding:15px;margin:10px 0}
+.card h3{color:#62c5ff;margin:0 0 8px}
+.tag{color:#b5dcff;font-size:13px}
+button{border:0;border-radius:8px;padding:10px;background:#168bd1;color:white;cursor:pointer}
+.details{display:none;margin-top:12px;color:#d3eaff}
+footer{text-align:center;padding:20px;color:#8caecc}
+</style>
+</head>
+<body>
+<header>
+<h1>💠 ANIIMO DEX</h1>
+<p>Your Ultimate Aniimo Collection</p>
+</header>
+<main>
+<input id="search" placeholder="🔍 Search Aniimo..." oninput="render()">
+<div class="filters">
+<select id="region" onchange="render()">
+<option value="All">All Regions</option>
+<option>Breezy Plains</option>
+<option>Whisperwake Isles</option>
+<option>Season 1</option>
+</select>
+<select id="element" onchange="render()">
+<option value="All">All Elements</option>
+<option>Fire</option><option>Water</option>
+<option>Wind</option><option>Rock</option>
+<option>Dark</option><option>Lightning</option>
+<option>Grass</option><option>Ice</option>
+<option>Light</option>
+</select>
+</div>
+<select id="form" onchange="render()">
+<option value="All">All Forms</option>
+<option>Normal</option>
+<option>Prismana</option>
+</select>
+<button onclick="showFavorites()">⭐ Favorites</button>
+<button onclick="showAll()">All Aniimos</button>
+<div id="count"></div>
+<div id="dex"></div>
+</main>
+<footer>Aniimo Dex • Fan-made companion app</footer>
+<script>
+const aniimos=[
+{name:"Emberpup",region:"Breezy Plains",element:"Fire",form:"Normal",number:"001"},
+{name:"Scorchhowl",region:"Breezy Plains",element:"Fire",form:"Normal",number:"003"},
+{name:"Inferlupa",region:"Breezy Plains",element:"Fire",form:"Normal",number:"004"},
+{name:"Celestis",region:"Breezy Plains",element:"Dark",form:"Normal",number:"005"},
+{name:"Stellarys",region:"Breezy Plains",element:"Dark",form:"Normal",number:"006"},
+{name:"Chirpi",region:"Breezy Plains",element:"Wind",form:"Normal",number:"007"},
+{name:"Tromber",region:"Breezy Plains",element:"Wind",form:"Normal",number:"008"},
+{name:"Cornet",region:"Breezy Plains",element:"Wind",form:"Normal",number:"009"},
+{name:"Tubster",region:"Breezy Plains",element:"Wind",form:"Normal",number:"010"},
+{name:"Helmwhelp",region:"Breezy Plains",element:"Wind",form:"Normal",number:"011"},
+{name:"Helgon",region:"Breezy Plains",element:"Wind",form:"Normal",number:"066"},
+{name:"Infergon",region:"Breezy Plains",element:"Fire",form:"Normal",number:"067"},
+{name:"Cubbo",region:"Breezy Plains",element:"Rock",form:"Normal",number:"068"},
+{name:"Grizbo",region:"Breezy Plains",element:"Rock",form:"Normal",number:"069"},
+{name:"Pebbling",region:"Breezy Plains",element:"Rock",form:"Normal",number:"070"},
+{name:"Lavazar",region:"Breezy Plains",element:"Rock",form:"Normal",number:"071"},
+{name:"Magmarex",region:"Breezy Plains",element:"Rock",form:"Normal",number:"072"},
+{name:"Geodeback",region:"Breezy Plains",element:"Rock",form:"Normal",number:"073"},
+{name:"Minespine",region:"Breezy Plains",element:"Rock",form:"Normal",number:"074"},
+{name:"Cozite",region:"Breezy Plains",element:"Rock",form:"Normal",number:"075"},
+{name:"Bailite",region:"Breezy Plains",element:"Rock",form:"Normal",number:"076"},
+{name:"Bulbly",region:"Breezy Plains",element:"Lightning",form:"Normal",number:"077"},
+{name:"Veilfloat",region:"Breezy Plains",element:"Lightning",form:"Normal",number:"078"},
+{name:"Luminelle",region:"Breezy Plains",element:"Lightning",form:"Normal",number:"079"},
+{name:"Fahloo",region:"Breezy Plains",element:"Water",form:"Normal",number:"080"},
+{name:"Erlath",region:"Breezy Plains",element:"Water",form:"Normal",number:"081"},
+{name:"Reefish",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"001"},
+{name:"Coraliz",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"002"},
+{name:"Hypnowl",region:"Whisperwake Isles",element:"Dark",form:"Normal",number:"003"},
+{name:"Mesmerowl",region:"Whisperwake Isles",element:"Dark",form:"Normal",number:"004"},
+{name:"Dewlop",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"005"},
+{name:"Dewple",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"006"},
+{name:"Coinwisp",region:"Whisperwake Isles",element:"Dark",form:"Normal",number:"007"},
+{name:"Pouchwisp",region:"Whisperwake Isles",element:"Dark",form:"Normal",number:"008"},
+{name:"Bubbeep",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"009"},
+{name:"Glameep",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"010"},
+{name:"Popapus",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"011"},
+{name:"Gachapus",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"012"},
+{name:"Sugarfish",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"013"},
+{name:"Sugarslime",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"014"},
+{name:"Sugartini",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"015"},
+{name:"Lilipole",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"016"},
+{name:"Scrubbit",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"017"},
+{name:"Salabask",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"018"},
+{name:"Crocobask",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"019"},
+{name:"Puffby",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"020"},
+{name:"Buffby",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"021"},
+{name:"Royalby",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"022"},
+{name:"Saws",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"023"},
+{name:"Whirlbite",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"024"},
+{name:"Prawnch",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"025"},
+{name:"Jabster",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"026"},
+{name:"Jeglid",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"027"},
+{name:"Jeburst",region:"Whisperwake Isles",element:"Water",form:"Normal",number:"028"},
+{name:"Ekrim",region:"Whisperwake Isles",element:"Dark",form:"Normal",number:"029"},
+{name:"Helion",region:"Season 1",element:"Light",form:"Normal",number:"Special"},
+{name:"Lunara",region:"Season 1",element:"Light",form:"Normal",number:"Special"},
+{name:"Hypnyto",region:"Season 1",element:"Wind",form:"Normal",number:"10006"},
+{name:"Jaguaraun",region:"Season 1",element:"Lightning",form:"Normal",number:"10007"}
+];
+
+let favorites=JSON.parse(localStorage.getItem("aniimoFavorites")||"[]");
+let favoriteMode=false;
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const r=document.getElementById("region").value;
+ const e=document.getElementById("element").value;
+ const f=document.getElementById("form").value;
+ const results=aniimos.filter(a=>
+ (a.name.toLowerCase().includes(q)||a.number.includes(q))&&
+ (r==="All"||a.region===r)&&
+ (e==="All"||a.element===e)&&
+ (f==="All"||a.form===f)&&
+ (!favoriteMode||favorites.includes(a.name))
+ );
+ document.getElementById("count").textContent=
+ results.length+" Aniimos found";
+ document.getElementById("dex").innerHTML=results.map(a=>`
+ <div class="card">
+ <h3>${a.name}</h3>
+ <div class="tag">${a.region} • No. ${a.number}</div>
+ <p>${a.element} Element • ${a.form} Form</p>
+ <button onclick="toggleFavorite('${a.name}')">
+ ${favorites.includes(a.name)?"⭐ Saved":"☆ Favorite"}
+ </button>
+ <button onclick="details('${a.name}')">Details</button>
+ <div class="details" id="d-${a.name}">
+ Name: ${a.name}<br>
+ Region: ${a.region}<br>
+ Element: ${a.element}<br>
+ Form: ${a.form}<br>
+ Index: ${a.number}
+ </div>
+ </div>`).join("");
+}
+function details(name){
+ const el=document.getElementById("d-"+name);
+ el.style.display=el.style.display==="block"?"none":"block";
+}
+function toggleFavorite(name){
+ favorites=favorites.includes(name)?
+ favorites.filter(x=>x!==name):[...favorites,name];
+ localStorage.setItem("aniimoFavorites",JSON.stringify(favorites));
+ render();
+}
+function showFavorites(){favoriteMode=true;render()}
+function showAll(){favoriteMode=false;render()}
+render();
+</script>
+</body>
+</html>
